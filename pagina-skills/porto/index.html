@@ -76,6 +76,7 @@ a.dl:hover,a.dl:focus-visible{border-color:var(--gold)}
   <h5>Sessões</h5>
   <a href="#porto-material-d1">D1 · Exercícios</a>
   <a href="#porto-material-d2">D2 · Skills e Agentes</a>
+  <a href="#porto-detector">Extra · Detector</a>
   <h5>Referência</h5>
   <a href="https://guiaalunoabreuadvogados.vercel.app/">Guia do Formando</a>
 </aside>
@@ -146,6 +147,15 @@ Reasoning: Ler cada ficheiro → normalizar meses e unidades → tendência por 
 Output: Painel em HTML com um gráfico por indicador e uma página-resumo com os três alertas do mês.
 Stop: Não explica causas nem altera valores. Ficheiro com meses em falta fica assinalado.</pre></div></article>
   <div class="callout"><div class="callout-icon">→</div><div><div class="callout-title">Todos os ficheiros</div><p><a class="dl" href="ficheiros/Material_Porto_Sessoes_1_e_2.zip" download>Material_Porto_Sessoes_1_e_2.zip</a> reúne os 36 ficheiros dos dois percursos.</p></div></div>
+</section><section class="section mat" id="porto-detector">
+  <div class="eyebrow">Porto · Extra</div>
+  <h2><span class="pill">+</span>Detector de Obfuscação</h2>
+  <p>Ferramenta que mostra onde um texto jurídico parece mais seguro do que aquilo que demonstra. É uma triagem de fragilidades e não uma conclusão sobre intenção. Pode ser aberta pelo link ou criada na vossa própria conta com o prompt abaixo.</p>
+  <div class="files"><span class="fl">Link e ficheiro</span><a class="dl" href="https://claude.ai/artifact/DT6XMQtU8KbKpYKYEM42YU" target="_blank" rel="noopener">Abrir o Detector de Obfuscação</a><a class="dl" href="ficheiros/Detector_de_Obfuscacao.html" download>Detector_de_Obfuscacao.html</a></div>
+  <div class="prompt"><div class="ph"><span>Prompt para criar o artefacto na vossa conta (anexar primeiro o ficheiro HTML)</span><button type="button" class="copy">Copiar</button></div><pre>Publica o ficheiro HTML anexado como artefacto, sem alterar nada no conteúdo. Declara as capacidades sample, downloads e user, para que o botão «Analisar» funcione. Depois de publicar, dá-me só o link.</pre></div>
+  <div class="callout"><div class="callout-icon">!</div><div><div class="callout-title">Antes de usar</div><ul>
+<li>A análise com IA só funciona quando a página é um artefacto na vossa conta Claude. Aberto como ficheiro no computador, só calcula a densidade do texto.</li>
+<li>Usar apenas texto anonimizado ou fictício. A página inclui a opção de anonimizar e quatro exemplos.</li></ul></div></div>
 </section><script>document.addEventListener('click',function(e){var b=e.target.closest('.copy');if(!b)return;var pre=b.closest('.prompt').querySelector('pre');var t=pre.textContent;function ok(){var o=b.textContent;b.textContent='Copiado';setTimeout(function(){b.textContent=o},1400)}function fb(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});</script>
 <div class="foot">Percurso jurídico: advogados e solicitadores. Percurso de apoio: restantes áreas. Todos os exemplos, clientes e documentos são fictícios. Percurso jurídico: advogados e solicitadores. Percurso de apoio: restantes áreas.</div>
 </main>
