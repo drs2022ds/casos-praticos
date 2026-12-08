@@ -271,6 +271,15 @@ const TEC={
 };
 const GRP={ling:'Linguística',arg:'Argumentativa'};
 const TIPOS={facto_documentado:'Facto documentado',pressuposto:'Pressuposto',previsao:'Previsão',inferencia:'Inferência',conclusao_juridica:'Conclusão jurídica'};
+const TIPOS_D={
+ facto_documentado:'Afirmação de um facto que o próprio texto ou os documentos de apoio comprovam (com dados, documento ou fonte identificada).',
+ pressuposto:'Facto ou condição que o texto dá por assente sem o demonstrar e de que a conclusão depende.',
+ previsao:'Afirmação sobre o futuro (resultados, efeitos, riscos, comportamentos), que por natureza não pode estar provada.',
+ inferencia:'Conclusão de facto retirada de outras afirmações do texto, e não demonstrada directamente. Vale o que valerem as premissas e o passo que as liga.',
+ conclusao_juridica:'Qualificação ou consequência jurídica (competência, validade, responsabilidade, procedência) que o texto retira dos factos.'
+};
+const GRP_D={ling:'A formulação esconde ou atenua o que se afirma. Cinco técnicas.',arg:'O raciocínio é mais fraco do que parece: faltam premissas, provas ou passos. Oito técnicas.'};
+const SEV_D={alta:'A fragilidade pode alterar a decisão ou o resultado.',media:'Enfraquece o argumento ou exige esclarecimento, sem o inverter.',baixa:'Sobretudo de forma: torna a leitura menos clara, sem afectar a conclusão.'};
 const MODES={
  contraparte:{l:'Analisar a peça da contraparte',d:'Onde está a fragilidade e como a explorar no processo.',acao:'Como explorar',
   p:'O documento é da parte contrária. Em "acao_sugerida" diz como explorar a fragilidade em termos processuais (impugnar, requerer esclarecimento ou prova, contra-argumentar), sem exagerar o alcance. Em "porque" explica o que o texto não demonstra.'},
@@ -533,8 +542,8 @@ function buildPrompt(){
 '',
 'Técnicas (campo "tecnica", usa exactamente estes códigos):',tecs,
 '',
-'Tipos de proposição (campo "tipo"): facto_documentado, pressuposto, previsao, inferencia, conclusao_juridica.',
-'Gravidade (campo "gravidade"): alta, media ou baixa. Alta quando a fragilidade altera a decisão ou o resultado.',
+'Tipos de proposição (campo "tipo"): classifica a passagem assinalada pelo que ela afirma, usando exactamente estes códigos:',Object.entries(TIPOS_D).map(([k,v])=>'- '+k+': '+v).join('\n'),
+'Gravidade (campo "gravidade"): alta, media ou baixa. Alta: '+SEV_D.alta+' Média: '+SEV_D.media+' Baixa: '+SEV_D.baixa,
 'Escala de força (0 a 5): 0 sem base, 1 hipótese, 2 possibilidade, 3 plausível, 4 firme, 5 categórico. "afirmada" é a força com que o texto apresenta a conclusão. "sustentada" é a força que as premissas efectivamente demonstradas permitem.',
 '',
 'Responde apenas com um objecto JSON neste formato:',
@@ -676,9 +685,37 @@ function renderRes(){
   const pane=state.tab==='texto'?textView():state.tab==='achados'?tableView():state.tab==='lacuna'?gapView():dilView();
   box.append(h('div',{class:'panel'},pane));
   if(!R.local&&state.owner&&state.sample==='hz')box.append(gabarito());
-  box.append(h('details',{class:'gl panel'},h('summary',{text:'O que significa cada técnica'}),
-    h('dl',{},...Object.values(TEC).flatMap(t=>[h('dt',{text:t.l+' · '+GRP[t.g].toLowerCase()}),h('dd',{text:t.d})]))));
+  box.append(glossary());
   root.append(box);
+}
+function glossary(){
+  const dl=pairs=>h('dl',{},...pairs.flatMap(([t,d])=>[h('dt',{text:t}),h('dd',{text:d})]));
+  const sub=t=>h('h3',{style:'margin-top:18px',text:t});
+  return h('details',{class:'gl panel'},h('summary',{text:'Glossário: técnicas, tipos de proposição, escalas e identificadores'}),
+    sub('Grupos de técnicas (filtro «Tipo»)'),
+    h('p',{class:'hint',style:'margin-top:6px',text:'Não são uma escala: são duas famílias de técnicas.'}),
+    dl(Object.entries(GRP).map(([k,l])=>[l,GRP_D[k]])),
+    sub('Técnicas'),
+    dl(Object.values(TEC).map(t=>[t.l+' · '+GRP[t.g].toLowerCase(),t.d])),
+    sub('Tipos de proposição'),
+    h('p',{class:'hint',style:'margin-top:6px',text:'Que espécie de afirmação faz a passagem assinalada. Aparece em cada achado e na tabela.'}),
+    dl(Object.entries(TIPOS).map(([k,l])=>[l,TIPOS_D[k]])),
+    sub('Escalas'),
+    dl([
+      ['Gravidade','Alta: '+SEV_D.alta+' Média: '+SEV_D.media+' Baixa: '+SEV_D.baixa],
+      ['Força (0 a 5)','0 sem base · 1 hipótese · 2 possibilidade · 3 plausível · 4 firme · 5 categórico.'],
+      ['Afirmada','A força com que o texto apresenta a conclusão (losango no separador «Lacuna de confiança»).'],
+      ['Sustentada','A força que as premissas efectivamente demonstradas permitem (círculo).'],
+      ['Lacuna','Afirmada menos sustentada. Positiva quando o texto afirma mais do que demonstra; +3 é, por exemplo, apresentar como categórico o que só é possível.'],
+      ['Densidade (0 a 100)','Cálculo no browser, sem IA: comprimento médio dos períodos, subordinadas, reservas e negações, com 15 pontos a mais se houver dupla negação. Mede a dificuldade de leitura, não a obfuscação.']
+    ]),
+    sub('Identificadores'),
+    dl([
+      ['A1, A2…','Achados: passagens assinaladas, por gravidade decrescente.'],
+      ['C1, C2…','Conclusões que o texto tira (até seis), comparadas no separador «Lacuna de confiança».'],
+      ['P1, P2…','Parágrafos ou blocos do texto, pela ordem em que aparecem.'],
+      ['Em falta','As premissas que seria preciso demonstrar para a conclusão ter a força com que é afirmada.']
+    ]));
 }
 const tile=(n,l)=>h('div',{class:'tile'},h('span',{class:'n',text:n}),h('span',{class:'l',text:l}));
 function strip(){
@@ -741,7 +778,7 @@ function textView(){
 function card(a){
   const t=tecInfo(a.tecnica);
   return h('aside',{class:'card s-'+a.sev,'aria-label':'Achado '+a.id},
-    h('div',{class:'top'},h('span',{class:'pill '+a.sev,text:'Gravidade '+SEV[a.sev].toLowerCase()}),h('span',{class:'pill grp',text:GRP[t.g]+' · '+t.l}),a.tipo&&h('span',{class:'pill grp',text:TIPOS[a.tipo]||a.tipo}),h('span',{class:'sp'}),h('button',{class:'btn ghost small',type:'button',onclick:()=>{state.open=null;renderRes();}},'Fechar')),
+    h('div',{class:'top'},h('span',{class:'pill '+a.sev,text:'Gravidade '+SEV[a.sev].toLowerCase()}),h('span',{class:'pill grp',text:GRP[t.g]+' · '+t.l}),a.tipo&&h('span',{class:'pill grp',text:TIPOS[a.tipo]||a.tipo,title:TIPOS_D[a.tipo]||null}),h('span',{class:'sp'}),h('button',{class:'btn ghost small',type:'button',onclick:()=>{state.open=null;renderRes();}},'Fechar')),
     a.porque&&h('div',{},h('div',{class:'k2',text:'Porquê'}),h('p',{text:a.porque})),
     (a.trecho||a.direta)&&h('div',{class:'cmp'},h('div',{},h('span',{class:'k2',text:'Como está escrito'}),h('q',{text:a.trecho||'–'})),h('div',{},h('span',{class:'k2',text:'Em linguagem directa'}),h('span',{class:'t',text:a.direta||'–'}))),
     a.evid&&h('div',{},h('div',{class:'k2',text:'Evidência necessária'}),h('p',{text:a.evid})),
